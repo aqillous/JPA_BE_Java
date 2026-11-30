@@ -9,16 +9,16 @@ public enum Gender {
     MALE(1),
     FEMALE(2);
 
-    private final Integer db_code;
+    private final Integer dbCode;
 
-    Gender(Integer db_code) {
-        this.db_code = db_code;
+    Gender(Integer dbCode) {
+        this.dbCode = dbCode;
     }
 
-    public static Gender fromDbCode(Integer db_code) {
+    public static Gender findByDbCode(Integer dbCode) {
         return Arrays.stream(Gender.values())
-                .filter(gender -> gender.getDb_code().equals(db_code))
+                .filter(gender -> gender.getDbCode().equals(dbCode))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Invalid db_code: " + db_code));
+                .orElseThrow(() -> new IllegalArgumentException("Invalid dbCode: " + dbCode));
     }
 }

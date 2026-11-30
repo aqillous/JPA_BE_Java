@@ -34,7 +34,7 @@ public class Student {
             fetch = FetchType.LAZY,
             cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
-            name = "student_courses",
+            name = "student_course",
             joinColumns = @JoinColumn(
                     name = "student_id",
                     foreignKey = @ForeignKey(name = "fk_sc_student")
@@ -56,7 +56,6 @@ public class Student {
         }
 
         this.courses.add(course);
-        course.getStudents().add(this);
     }
 
     public void removeCourse(Course course) {
@@ -65,7 +64,6 @@ public class Student {
         }
 
         this.courses.remove(course);
-        course.getStudents().remove(this);
     }
 }
 

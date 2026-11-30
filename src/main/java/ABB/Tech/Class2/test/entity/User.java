@@ -3,10 +3,7 @@ package ABB.Tech.Class2.test.entity;
 import ABB.Tech.Class2.test.converter.GenderConverter;
 import ABB.Tech.Class2.test.enums.Gender;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "users")
@@ -14,6 +11,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class User {
 
     @Id
@@ -36,6 +34,14 @@ public class User {
 
     @OneToOne(mappedBy = "user",
             cascade = CascadeType.ALL,
-            orphanRemoval = true)
+            orphanRemoval = true,
+            fetch = FetchType.LAZY)
     private Passport passport;
+
+    public void setPassport(Passport passport) {
+        this.passport = passport;
+        if (passport != null) {
+            passport.setUser(this);
+        }
+    }
 }

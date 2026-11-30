@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -23,10 +24,10 @@ public class Department {
     @Column(name = "name", nullable = false, unique = true , length = 50)
     private String name;
 
-    @Column(name = "location", nullable = false, length = 100)
+    @Column(name = "location", length = 100)
     private String location;
 
-    @Column(name = "phone", nullable = false, length = 20)
+    @Column(name = "phone", length = 20)
     private String phone;
 
     @OneToMany(
@@ -34,7 +35,7 @@ public class Department {
             cascade = CascadeType.ALL,
             orphanRemoval = true,
             fetch = FetchType.LAZY)
-    private List<Employee> employees;
+    private List<Employee> employees = new ArrayList<>();
 
     public void addEmployee(Employee employee) {
         if (employees == null) {

@@ -9,6 +9,7 @@ import org.hibernate.annotations.Check;
 
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -17,14 +18,14 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Check(name = "chk_book_price" , constraints = "price > 0")
+@Check(name = "chk_book_price" , constraints = "price >= 0")
 public class Book {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "title", nullable = false , unique = true ,  length = 100)
+    @Column(name = "title", nullable = false ,  length = 150)
     private String title;
 
     @Column(name = "price", nullable = false, precision = 8 , scale = 2)
@@ -39,5 +40,5 @@ public class Book {
             orphanRemoval = true,
             cascade = CascadeType.ALL
     )
-    private List<AuthorBook> authorBooks;
+    private List<AuthorBook> authorBooks = new ArrayList<>();
 }

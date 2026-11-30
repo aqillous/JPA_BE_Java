@@ -4,19 +4,16 @@ import ABB.Tech.Class2.test.enums.Gender;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-@Converter()
+@Converter
 public class GenderConverter implements AttributeConverter<Gender, Integer> {
 
     @Override
     public Integer convertToDatabaseColumn(Gender gender) {
-        if (gender == null) {
-            return 0;
-        }
-        return gender.getDb_code();
+        return gender == null ? null : gender.getDbCode();
     }
 
     @Override
-    public Gender convertToEntityAttribute(Integer db_code) {
-        return (db_code != null && db_code != 0) ? Gender.fromDbCode(db_code) : null;
+    public Gender convertToEntityAttribute(Integer dbCode) {
+        return dbCode == null ? null : Gender.findByDbCode(dbCode);
     }
 }

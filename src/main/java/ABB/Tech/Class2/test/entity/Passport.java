@@ -30,9 +30,13 @@ public class Passport {
     private String country;
 
 
-    @OneToOne(optional = false)
+    @OneToOne(optional = false,
+        fetch = FetchType.LAZY
+    )
     @JoinColumn(name = "user_id",
             referencedColumnName = "id",
-            nullable = false, unique = true)
+            nullable = false, unique = true,
+            foreignKey = @ForeignKey(name = "fk_passport_user")
+    )
     private User user;
 }

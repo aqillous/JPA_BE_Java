@@ -8,7 +8,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "author_book")
+@Table(
+        name = "author_book",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_author_book",
+                columnNames = {"author_id", "book_id"}
+        )
+)
 @Getter
 @Setter
 @AllArgsConstructor

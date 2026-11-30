@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -26,7 +27,7 @@ public class Author {
     @Column(name = "surname", nullable = false , length = 50)
     private String surname;
 
-    @Column(name = "country", nullable = false , length = 50)
+    @Column(name = "country" , length = 50)
     private String country;
 
     @OneToMany(
@@ -35,6 +36,6 @@ public class Author {
             orphanRemoval = true,
             cascade = CascadeType.ALL
     )
-    private List<AuthorBook> authorBooks;
+    private List<AuthorBook> authorBooks = new ArrayList<>();
 
 }

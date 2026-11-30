@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Check(name = "chk_employee_salary" , constraints = "salary >= 0")
+@Check(name = "chk_employee_salary", constraints = "salary > 0")
 public class Employee {
 
     @Id
@@ -34,7 +34,7 @@ public class Employee {
     @Column(name = "salary", nullable = false, precision = 10 , scale = 2)
     private BigDecimal salary;
 
-    @ManyToOne(fetch = FetchType.LAZY , optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
             name = "department_id",
             nullable = false,
