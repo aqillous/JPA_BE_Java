@@ -2,16 +2,21 @@ package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.entity.Department;
 import ABB.Tech.Class2.test.entity.Employee;
+import ABB.Tech.Class2.test.enums.AuditStatus;
 import ABB.Tech.Class2.test.mapper.EmployeeMapper;
+import ABB.Tech.Class2.test.repository.AuditLogRepository;
 import ABB.Tech.Class2.test.repository.DepartmentRepository;
 import ABB.Tech.Class2.test.repository.EmployeeRepository;
 import ABB.Tech.Class2.test.request.DepartmentRequest;
 import ABB.Tech.Class2.test.request.EmployeeRequest;
+import ABB.Tech.Class2.test.request.TransferRequest;
 import ABB.Tech.Class2.test.response.DepartmentResponse;
 import ABB.Tech.Class2.test.response.EmployeeResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,6 +28,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final EmployeeMapper employeeMapper;
+
+    private final SalaryService salaryService;
+    private final AuditLogService auditLogService;
 
     @Override
     public EmployeeResponse create(EmployeeRequest request){
@@ -107,6 +115,51 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
 
         employeeRepository.delete(employee);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public EmployeeResponse transfer(Long id, TransferRequest transferRequest){
+
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
+
+        try {
+            Department newDepartment =
+                    departmentRepository.findById(transferRequest.departmentId())
+                            .orElseThrow(() ->
+                                    new EntityNotFoundException(
+                                            "Department with id " + transferRequest.departmentId()
+                                    ));
+
+            Long oldDepartmentId = employee.getDepartment().getId();
+
+            employee.setDepartment(newDepartment);
+
+            salaryService.raise(employee, transferRequest.raisePercent());
+
+            Employee saved = employeeRepository.save(employee);
+
+            auditLogService.log(
+                    "EMPLOYEE_TRANSFER",
+                    "Employee",
+                    id,
+                    AuditStatus.SUCCESS,
+                    "Employee with id " + id + " transferred to department with id " + newDepartment.getId()
+            );
+
+            return employeeMapper.toResponse(saved);
+
+        }catch (RuntimeException e){
+            auditLogService.log(
+                    "EMPLOYEE_TRANSFER",
+                    "Employee",
+                    id,
+                    AuditStatus.FAILED,
+                    e.getMessage()
+            );
+            throw e;
+        }
     }
 
 }

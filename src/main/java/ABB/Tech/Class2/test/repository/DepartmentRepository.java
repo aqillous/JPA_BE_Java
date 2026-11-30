@@ -1,8 +1,11 @@
 package ABB.Tech.Class2.test.repository;
 
 import ABB.Tech.Class2.test.entity.Department;
+import jakarta.persistence.QueryHint;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -16,6 +19,8 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     boolean existsByNameAndIdNot(String name, Long id);
     Optional<Department> findByName(String name);
 
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    List<Department> findAllByLocation(String location);
 
     @Query("SELECT d FROM Department d LEFT JOIN FETCH d.employees WHERE d.id = :id")
     Optional<Department> findByIdWithEmployees(@Param("id") Long id);

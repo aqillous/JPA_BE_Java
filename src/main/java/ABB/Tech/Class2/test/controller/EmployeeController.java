@@ -2,8 +2,10 @@ package ABB.Tech.Class2.test.controller;
 
 import ABB.Tech.Class2.test.entity.Employee;
 import ABB.Tech.Class2.test.request.EmployeeRequest;
+import ABB.Tech.Class2.test.request.TransferRequest;
 import ABB.Tech.Class2.test.response.EmployeeResponse;
 import ABB.Tech.Class2.test.service.EmployeeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -55,7 +57,10 @@ public class EmployeeController {
         employeeService.delete(id);
     }
 
-
+    @PostMapping("{id}/transfer")
+    public EmployeeResponse transferEmployee(@PathVariable Long id, @RequestBody @Valid TransferRequest request){
+        return employeeService.transfer(id , request);
+    }
 
 
 }

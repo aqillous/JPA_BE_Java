@@ -84,4 +84,31 @@ public class BookServiceImpl implements BookService {
 
         authorBookRepository.delete(link);
     }
+    @Override
+    public BookResponse getByIdFromCache(Long id) {
+
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Book not found: " + id));
+
+        return bookMapper.toResponse(book);
+    }
+
+    @Override
+    public BookResponse update(BookRequest request, Long id) {
+
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Book not found: " + id));
+
+        if (bookRepository.existsByTitleAndIdNot(request.title(), id)) {
+            throw new IllegalArgumentException(
+                    "Book with title " + request.title() + " already exists"
+            );
+        }
+
+        bookMapper.updateEntity(request, book);
+
+        return bookMapper.toResponse(bookRepository.save(book));
+    }
 }

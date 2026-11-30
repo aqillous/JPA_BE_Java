@@ -13,4 +13,6 @@ public interface BookService {
     List<BookResponse> getCheaperThan(BigDecimal price);
     BookResponse addAuthor(Long bookId, Long authorId);
     void removeAuthor(Long bookId, Long authorId);
+    BookResponse getByIdFromCache(Long id);
+    BookResponse update(BookRequest request, Long id);
 }
