@@ -68,4 +68,9 @@ public class DepartmentServiceImpl implements DepartmentService {
         }
         departmentRepository.deleteById(id);
     }
+
+    @Override
+    public List<DepartmentResponse> getAllByLocation(String location) {
+        return departmentMapper.toResponseList(departmentRepository.findAllByLocation(location));
+    }
 }

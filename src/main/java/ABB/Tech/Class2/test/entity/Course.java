@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -15,6 +17,11 @@ import java.util.Set;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Cacheable
+@Cache(
+        usage = CacheConcurrencyStrategy.READ_WRITE,
+        region = "courses"
+)
 public class Course {
 
     @Id
@@ -29,6 +36,9 @@ public class Course {
 
     @Column(name = "teacher", nullable = false , length = 100)
     private String teacher;
+
+    @Column(name = "capacity", nullable = false)
+    private Integer capacity = 30;
 
     @ManyToMany(
             mappedBy = "courses",

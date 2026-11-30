@@ -1,6 +1,7 @@
 package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.request.EmployeeRequest;
+import ABB.Tech.Class2.test.request.TransferRequest;
 import ABB.Tech.Class2.test.response.EmployeeResponse;
 
 import java.math.BigDecimal;
@@ -15,4 +16,5 @@ public interface EmployeeService {
     Double getAverageSalaryByDepartmentId(Long departmentId);
     EmployeeResponse update(EmployeeRequest request, Long id);
     void delete(Long id);
+    EmployeeResponse transfer(Long id, TransferRequest transferRequest);
 }

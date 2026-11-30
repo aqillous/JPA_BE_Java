@@ -12,4 +12,5 @@ public interface DepartmentService {
     List<DepartmentResponse> getDepartmentsWithoutEmployees();
     DepartmentResponse update(DepartmentRequest request, Long id);
     void delete(Long id);
+    List<DepartmentResponse> getAllByLocation(String location);
 }

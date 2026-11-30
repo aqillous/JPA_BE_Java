@@ -1,0 +1,114 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 100-1
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: departments, columns: [{column: {name: name, value: "IT"}}, {column: {name: location, value: "Baku, Nizami 10"}}, {column: {name: phone, value: "+994 12 111 11 11"}}]}
+        - insert: {tableName: departments, columns: [{column: {name: name, value: "HR"}}, {column: {name: location, value: "Baku, Fuzuli 5"}}, {column: {name: phone, value: "+994 12 222 22 22"}}]}
+        - insert: {tableName: departments, columns: [{column: {name: name, value: "Finance"}}, {column: {name: location, value: "Baku, Neftchilar 20"}}, {column: {name: phone, value: "+994 12 333 33 33"}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM departments
+
+  - changeSet:
+      id: 100-2
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Ali"}}, {column: {name: surname, value: "Mammadov"}}, {column: {name: salary, valueNumeric: 3500}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Leyla"}}, {column: {name: surname, value: "Aliyeva"}}, {column: {name: salary, valueNumeric: 4200}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Rashad"}}, {column: {name: surname, value: "Huseynov"}}, {column: {name: salary, valueNumeric: 2800}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Nigar"}}, {column: {name: surname, value: "Hasanova"}}, {column: {name: salary, valueNumeric: 9500}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Farid"}}, {column: {name: surname, value: "Guliyev"}}, {column: {name: salary, valueNumeric: 2500}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Aysel"}}, {column: {name: surname, value: "Ismayilova"}}, {column: {name: salary, valueNumeric: 2700}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Tural"}}, {column: {name: surname, value: "Najafov"}}, {column: {name: salary, valueNumeric: 3100}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Samir"}}, {column: {name: surname, value: "Abbasov"}}, {column: {name: salary, valueNumeric: 5000}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Gunel"}}, {column: {name: surname, value: "Mustafayeva"}}, {column: {name: salary, valueNumeric: 4600}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"}}]}
+        - insert: {tableName: employees, columns: [{column: {name: name, value: "Elvin"}}, {column: {name: surname, value: "Rzayev"}}, {column: {name: salary, valueNumeric: 3900}}, {column: {name: department_id, valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM employees
+
+  - changeSet:
+      id: 100-3
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: courses, columns: [{column: {name: title, value: "Java Fundamentals"}}, {column: {name: credit, valueNumeric: 5}}, {column: {name: teacher, value: "Kamran Aliyev"}}, {column: {name: capacity, valueNumeric: 30}}]}
+        - insert: {tableName: courses, columns: [{column: {name: title, value: "Spring Boot"}}, {column: {name: credit, valueNumeric: 6}}, {column: {name: teacher, value: "Sevda Mammadova"}}, {column: {name: capacity, valueNumeric: 25}}]}
+        - insert: {tableName: courses, columns: [{column: {name: title, value: "PostgreSQL"}}, {column: {name: credit, valueNumeric: 4}}, {column: {name: teacher, value: "Orkhan Jafarov"}}, {column: {name: capacity, valueNumeric: 20}}]}
+        - insert: {tableName: courses, columns: [{column: {name: title, value: "Algorithms"}}, {column: {name: credit, valueNumeric: 5}}, {column: {name: teacher, value: "Zaur Hajiyev"}}, {column: {name: capacity, valueNumeric: 15}}]}
+        - insert: {tableName: courses, columns: [{column: {name: title, value: "Chess Club"}}, {column: {name: credit, valueNumeric: 1}}, {column: {name: teacher, value: "Vugar Samadov"}}, {column: {name: capacity, valueNumeric: 1}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM student_course; DELETE FROM courses
+
+  - changeSet:
+      id: 100-4
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Anar"}}, {column: {name: surname, value: "Valiyev"}}, {column: {name: age, valueNumeric: 19}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Banu"}}, {column: {name: surname, value: "Karimova"}}, {column: {name: age, valueNumeric: 20}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Cavid"}}, {column: {name: surname, value: "Ahmadov"}}, {column: {name: age, valueNumeric: 21}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Dilara"}}, {column: {name: surname, value: "Safarova"}}, {column: {name: age, valueNumeric: 18}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Emil"}}, {column: {name: surname, value: "Jabbarov"}}, {column: {name: age, valueNumeric: 22}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Fidan"}}, {column: {name: surname, value: "Rustamova"}}, {column: {name: age, valueNumeric: 20}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Gabil"}}, {column: {name: surname, value: "Nasibov"}}, {column: {name: age, valueNumeric: 23}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Humay"}}, {column: {name: surname, value: "Qasimova"}}, {column: {name: age, valueNumeric: 19}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Ilkin"}}, {column: {name: surname, value: "Mehdiyev"}}, {column: {name: age, valueNumeric: 21}}]}
+        - insert: {tableName: students, columns: [{column: {name: name, value: "Jala"}}, {column: {name: surname, value: "Aslanova"}}, {column: {name: age, valueNumeric: 20}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM student_course; DELETE FROM students
+
+  - changeSet:
+      id: 100-5
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: authors, columns: [{column: {name: name, value: "Elchin"}}, {column: {name: surname, value: "Safarli"}}, {column: {name: country, value: "Azerbaijan"}}]}
+        - insert: {tableName: authors, columns: [{column: {name: name, value: "Anar"}}, {column: {name: surname, value: "Rzayev"}}, {column: {name: country, value: "Azerbaijan"}}]}
+        - insert: {tableName: authors, columns: [{column: {name: name, value: "Orhan"}}, {column: {name: surname, value: "Pamuk"}}, {column: {name: country, value: "Turkey"}}]}
+        - insert: {tableName: authors, columns: [{column: {name: name, value: "Leo"}}, {column: {name: surname, value: "Tolstoy"}}, {column: {name: country, value: "Russia"}}]}
+        - insert: {tableName: authors, columns: [{column: {name: name, value: "George"}}, {column: {name: surname, value: "Orwell"}}, {column: {name: country, value: "England"}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM authors
+
+  - changeSet:
+      id: 100-6
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Sensiz Bir Seher"}}, {column: {name: price, valueNumeric: 12.5}}, {column: {name: page_count, valueNumeric: 320}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Ordibadin Sehri"}}, {column: {name: price, valueNumeric: 9.9}}, {column: {name: page_count, valueNumeric: 210}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Qar"}}, {column: {name: price, valueNumeric: 15.0}}, {column: {name: page_count, valueNumeric: 430}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "War and Peace"}}, {column: {name: price, valueNumeric: 22.0}}, {column: {name: page_count, valueNumeric: 1225}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Anna Karenina"}}, {column: {name: price, valueNumeric: 18.5}}, {column: {name: page_count, valueNumeric: 864}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "1984"}}, {column: {name: price, valueNumeric: 11.0}}, {column: {name: page_count, valueNumeric: 328}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Animal Farm"}}, {column: {name: price, valueNumeric: 8.5}}, {column: {name: page_count, valueNumeric: 112}}]}
+        - insert: {tableName: books, columns: [{column: {name: title, value: "Istanbul"}}, {column: {name: price, valueNumeric: 14.0}}, {column: {name: page_count, valueNumeric: 360}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM books
+
+  - changeSet:
+      id: 100-7
+      author: aqillous
+      context: dev
+      changes:
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Safarli')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Sensiz Bir Seher')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Rzayev')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Ordibadin Sehri')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Pamuk')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Qar')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Tolstoy')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'War and Peace')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Tolstoy')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Anna Karenina')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Orwell')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = '1984')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Orwell')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Animal Farm')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Pamuk')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Istanbul')"}}]}
+        - insert: {tableName: author_book, columns: [{column: {name: author_id, valueComputed: "(SELECT id FROM authors WHERE surname = 'Rzayev')"}}, {column: {name: book_id, valueComputed: "(SELECT id FROM books WHERE title = 'Sensiz Bir Seher')"}}]}
+      rollback:
+        - sql:
+            sql: DELETE FROM author_book

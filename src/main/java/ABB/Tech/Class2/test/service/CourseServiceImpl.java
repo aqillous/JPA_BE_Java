@@ -10,6 +10,7 @@ import ABB.Tech.Class2.test.request.CourseRequest;
 import ABB.Tech.Class2.test.response.CourseResponse;
 import ABB.Tech.Class2.test.response.StudentResponse;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -96,5 +97,15 @@ public class CourseServiceImpl implements CourseService {
         studentRepository.saveAll(students);
 
         courseRepository.deleteById(id);
+    }
+    @Override
+    @Transactional
+    public int bulkUpdateTeacher(Long id, String teacher) {
+
+        if (!courseRepository.existsById(id)) {
+            throw new EntityNotFoundException("Course not found: " + id);
+        }
+
+        return courseRepository.bulkUpdateTeacher(id, teacher);
     }
 }

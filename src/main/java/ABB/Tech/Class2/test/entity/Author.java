@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.Cache;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,11 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Cacheable
+@Cache(
+        usage = CacheConcurrencyStrategy.READ_WRITE,
+        region = "authors"
+)
 public class Author {
 
     @Id
@@ -35,6 +42,10 @@ public class Author {
             fetch = FetchType.LAZY,
             orphanRemoval = true,
             cascade = CascadeType.ALL
+    )
+    @Cache(
+            usage = CacheConcurrencyStrategy.READ_WRITE,
+            region = "author-authorBooks"
     )
     private List<AuthorBook> authorBooks = new ArrayList<>();
 
