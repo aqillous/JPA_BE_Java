@@ -5,7 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.Check;
+import org.hibernate.annotations.Cache;
 
 
 import java.math.BigDecimal;
@@ -19,6 +21,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Check(name = "chk_book_price" , constraints = "price >= 0")
+@Cacheable
+@Cache(
+        usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE,
+        region = "books"
+)
 public class Book {
 
     @Id
@@ -39,6 +46,10 @@ public class Book {
             fetch = FetchType.LAZY,
             orphanRemoval = true,
             cascade = CascadeType.ALL
+    )
+    @Cache(
+            usage = CacheConcurrencyStrategy.READ_WRITE,
+            region = "book-authorBooks"
     )
     private List<AuthorBook> authorBooks = new ArrayList<>();
 }

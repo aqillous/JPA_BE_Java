@@ -57,4 +57,12 @@ public class CourseController {
     public void deleteCourse(@PathVariable Long id) {
         courseService.delete(id);
     }
+
+    @PutMapping("/{id}/bulk-teacher")
+    public int bulkUpdateTeacher(
+            @PathVariable Long id,
+            @RequestParam String teacher
+    ) {
+        return courseService.bulkUpdateTeacher(id, teacher);
+    }
 }

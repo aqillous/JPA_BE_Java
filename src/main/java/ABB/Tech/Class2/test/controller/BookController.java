@@ -4,6 +4,7 @@ import ABB.Tech.Class2.test.request.BookRequest;
 import ABB.Tech.Class2.test.response.AuthorResponse;
 import ABB.Tech.Class2.test.response.BookResponse;
 import ABB.Tech.Class2.test.service.BookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class BookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BookResponse createBook(@RequestBody BookRequest request){
+    public BookResponse createBook(@RequestBody @Valid BookRequest request){
         return bookService.create(request);
     }
 
@@ -51,15 +52,17 @@ public class BookController {
         bookService.removeAuthor(bookId, authorId);
     }
 
+    @GetMapping("{id}/cache")
+    public BookResponse cacheBook(@PathVariable Long id) {
+        return bookService.getByIdFromCache(id);
+    }
 
-
-
-
-
-//    PUT /
-//    DELETE
-//
-///api/books/{id} Yenilə / sil
-
+    @PutMapping("/{id}")
+    public BookResponse updateBook(
+            @PathVariable Long id,
+            @RequestBody @Valid BookRequest request
+    ) {
+        return bookService.update(request, id);
+    }
 
 }

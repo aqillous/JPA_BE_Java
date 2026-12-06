@@ -13,11 +13,29 @@ spring:
     password: 1111
     driver-class-name: org.postgresql.Driver
 
+  liquibase:
+    enabled : true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts : dev
+
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
-    open-in-view: false
+      ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
+        generate_statistics: true
+        cache:
+          use_second_level_cache: true
+          use_query_cache: true
+          region:
+            factory_class: jcache
+        javax:
+          cache:
+            provider: org.ehcache.jsr107.EhcacheCachingProvider
+            uri: ehcache.xml
+
+logging:
+  org.hibernate.cache: DEBUG
+  org.hibernate.stat: DEBUG
+  org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+  org.springframework.transaction: TRACE

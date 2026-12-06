@@ -4,6 +4,7 @@ public record CourseResponse (
         Long id,
         String title,
         Integer credit,
-        String teacher
+        String teacher,
+        Integer capacity
 ) {
 }

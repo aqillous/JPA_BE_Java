@@ -20,6 +20,7 @@ public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final StudentMapper studentMapper;
+    private final EnrollmentService enrollmentService;
 
 
     @Override
@@ -72,6 +73,8 @@ public class StudentServiceImpl implements StudentService {
         if(studentRepository.existsByIdAndCoursesId(studentId, courseId)){
             throw new IllegalStateException("Student " + studentId + " is already enrolled in course " + courseId);
         }
+
+        enrollmentService.reserveSeat(courseId);
 
         student.addCourse(course);
         studentRepository.save(student);

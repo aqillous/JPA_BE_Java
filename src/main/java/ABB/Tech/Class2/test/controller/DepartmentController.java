@@ -3,6 +3,7 @@ package ABB.Tech.Class2.test.controller;
 import ABB.Tech.Class2.test.request.DepartmentRequest;
 import ABB.Tech.Class2.test.response.DepartmentResponse;
 import ABB.Tech.Class2.test.service.DepartmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class DepartmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DepartmentResponse createDepartment(@RequestBody DepartmentRequest request) {
+    public DepartmentResponse createDepartment(@RequestBody @Valid DepartmentRequest request) {
         return departmentService.create(request);
     }
 
@@ -38,7 +39,7 @@ public class DepartmentController {
     }
 
     @PutMapping("/{id}")
-    public DepartmentResponse updateDepartment(@PathVariable Long id, @RequestBody DepartmentRequest request) {
+    public DepartmentResponse updateDepartment(@PathVariable Long id, @RequestBody @Valid DepartmentRequest request) {
         return departmentService.update(request , id);
     }
 
@@ -48,4 +49,8 @@ public class DepartmentController {
         departmentService.delete(id);
     }
 
+    @GetMapping("/location/{location}")
+    public List<DepartmentResponse> getDepartmentByLocation(@PathVariable String location) {
+        return departmentService.getAllByLocation(location);
+    }
 }

@@ -15,4 +15,5 @@ public interface CourseService {
     Long countAllByCourseId(Long courseId);
     CourseResponse update(CourseRequest courseRequest, Long id);
     void delete(Long id);
+    int bulkUpdateTeacher(Long id, String teacher);
 }

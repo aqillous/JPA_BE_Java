@@ -4,6 +4,7 @@ import ABB.Tech.Class2.test.request.AuthorRequest;
 import ABB.Tech.Class2.test.response.AuthorResponse;
 import ABB.Tech.Class2.test.response.BookResponse;
 import ABB.Tech.Class2.test.service.AuthorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class AuthorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthorResponse createAuthor(@RequestBody AuthorRequest request) {
+    public AuthorResponse createAuthor(@RequestBody @Valid AuthorRequest request) {
         return authorService.create(request);
     }
 
