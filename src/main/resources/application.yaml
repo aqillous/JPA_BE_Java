@@ -7,6 +7,11 @@ spring:
   application:
     name: school-app
 
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
   datasource:
     url: jdbc:postgresql://localhost:5432/school_db
     username: postgres
