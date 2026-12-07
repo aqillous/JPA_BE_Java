@@ -6,6 +6,7 @@ import ABB.Tech.Class2.test.request.UserRequest;
 import ABB.Tech.Class2.test.response.PassportResponse;
 import ABB.Tech.Class2.test.response.UserResponse;
 import ABB.Tech.Class2.test.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -22,7 +23,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse createUser(@RequestBody UserRequest userRequest) {
+    public UserResponse createUser(@RequestBody @Valid UserRequest userRequest) {
         return userService.create(userRequest);
     }
 
@@ -47,7 +48,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserResponse updateUser(@PathVariable Long id, @RequestBody UserRequest userRequest) {
+    public UserResponse updateUser(@PathVariable Long id, @RequestBody @Valid UserRequest userRequest) {
         return userService.update(id, userRequest);
     }
 
@@ -59,7 +60,7 @@ public class UserController {
 
     @PostMapping("/{id}/passport")
     @ResponseStatus(HttpStatus.CREATED)
-    public PassportResponse addPassport(@PathVariable Long id, @RequestBody PassportRequest request) {
+    public PassportResponse addPassport(@PathVariable Long id, @RequestBody @Valid PassportRequest request) {
         return userService.addPassportToUser(id, request);
     }
 
