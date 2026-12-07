@@ -2,6 +2,9 @@ package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.entity.Course;
 import ABB.Tech.Class2.test.entity.Student;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import ABB.Tech.Class2.test.mapper.CourseMapper;
 import ABB.Tech.Class2.test.mapper.StudentMapper;
 import ABB.Tech.Class2.test.repository.CourseRepository;
@@ -27,13 +30,16 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseResponse create(CourseRequest request) {
+        if (courseRepository.existsByTitle(request.title())) {
+            throw new AlreadyExistsException(ErrorCode.COURSE_ALREADY_EXISTS, request.title());
+        }
         return courseMapper.toResponse(courseRepository.save(courseMapper.toEntity(request)));
     }
 
     @Override
     public CourseResponse getById(Long id) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found with id: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
         return courseMapper.toResponse(course);
     }
 
@@ -45,7 +51,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<CourseResponse> getAllByStudentId(Long studentId){
         if(!studentRepository.existsById(studentId)){
-            throw new EntityNotFoundException("Student not found with id: " + studentId);
+            throw new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId);
         }
         return courseMapper.toResponseList(courseRepository.findAllByStudentsId(studentId));
     }
@@ -53,7 +59,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<StudentResponse> getAllByCourseId(Long courseId){
         if(!courseRepository.existsById(courseId)){
-            throw new EntityNotFoundException("Course not found with id: " + courseId);
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId);
         }
 
         return studentMapper.toResponseList(studentRepository.findAllByCoursesId(courseId));
@@ -62,7 +68,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public Long countAllByCourseId(Long courseId){
         if (!courseRepository.existsById(courseId)){
-            throw new EntityNotFoundException("Course not found with id: " + courseId);
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId);
         }
         return studentRepository.countByCoursesId(courseId);
     }
@@ -70,10 +76,10 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public CourseResponse update(CourseRequest courseRequest, Long id){
         Course course = courseRepository.findById(id).
-                orElseThrow(() -> new EntityNotFoundException("Course not found with id: " + id));
+                orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
 
         if(courseRepository.existsByTitleAndIdNot(courseRequest.title(), id)){
-            throw new IllegalArgumentException("Course with title " + courseRequest.title() + " already exists");
+            throw new AlreadyExistsException(ErrorCode.COURSE_ALREADY_EXISTS, courseRequest.title());
         }
 
         courseMapper.updateCourse(courseRequest, course);
@@ -84,7 +90,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public void delete(Long id){
         if(!courseRepository.existsById(id)){
-            throw new EntityNotFoundException("Course not found with id: " + id);
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id);
         }
 
         // Course is the inverse side (mappedBy): it does not own the student_course rows.
@@ -103,7 +109,7 @@ public class CourseServiceImpl implements CourseService {
     public int bulkUpdateTeacher(Long id, String teacher) {
 
         if (!courseRepository.existsById(id)) {
-            throw new EntityNotFoundException("Course not found: " + id);
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id);
         }
 
         return courseRepository.bulkUpdateTeacher(id, teacher);

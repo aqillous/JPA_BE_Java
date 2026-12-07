@@ -1,6 +1,8 @@
 package ABB.Tech.Class2.test.controller;
 
 import ABB.Tech.Class2.test.entity.*;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.InvalidRequestException;
 import ABB.Tech.Class2.test.response.CacheStatsResponse;
 import jakarta.persistence.EntityManagerFactory;
 import lombok.RequiredArgsConstructor;
@@ -82,7 +84,7 @@ public class CacheController {
                     getSessionFactory().getCache()
                             .evictEntityData(AuthorBook.class);
             default ->
-                throw new IllegalArgumentException("Invalid region: " + region);
+                throw new InvalidRequestException(ErrorCode.INVALID_CACHE_REGION, region);
         }
     }
 

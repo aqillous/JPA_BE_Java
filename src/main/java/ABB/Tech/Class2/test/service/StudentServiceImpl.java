@@ -2,6 +2,10 @@ package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.entity.Course;
 import ABB.Tech.Class2.test.entity.Student;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.BusinessException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import ABB.Tech.Class2.test.mapper.StudentMapper;
 import ABB.Tech.Class2.test.repository.CourseRepository;
 import ABB.Tech.Class2.test.repository.StudentRepository;
@@ -32,7 +36,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse getById(long id){
         Student student = studentRepository.findByIdWithCourses(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
         return studentMapper.toDetailResponse(student);
     }
 
@@ -49,7 +53,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse update(StudentRequest request, long id){
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
         studentMapper.updateStudent(request , student);
         studentRepository.save(student);
         return studentMapper.toResponse(student);
@@ -58,7 +62,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void delete(long id){
         if (!studentRepository.existsById(id)){
-            throw new EntityNotFoundException("Student with id " + id + " not found");
+            throw new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id);
         }
         studentRepository.deleteById(id);
     }
@@ -66,12 +70,12 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse enroll(Long studentId , Long courseId){
         Student student = studentRepository.findByIdWithCourses(studentId)
-                .orElseThrow(() -> new EntityNotFoundException("Student with id " + studentId + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId));
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new EntityNotFoundException("Course with id " + courseId + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId));
 
         if(studentRepository.existsByIdAndCoursesId(studentId, courseId)){
-            throw new IllegalStateException("Student " + studentId + " is already enrolled in course " + courseId);
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, studentId, courseId);
         }
 
         enrollmentService.reserveSeat(courseId);
@@ -84,17 +88,16 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void unenroll(Long studentId, Long courseId){
         Student student = studentRepository.findByIdWithCourses(studentId)
-                .orElseThrow(() -> new EntityNotFoundException("Student with id " + studentId + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId));
 
         if(!courseRepository.existsById(courseId)){
-            throw new EntityNotFoundException("Course with id " + courseId + " not found");
+            throw new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId);
         }
 
         Course enrolled = student.getCourses().stream()
                 .filter(c -> c.getId().equals(courseId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException
-                        ("Student " + studentId + " is not enrolled in course " + courseId));
+                .orElseThrow(() -> new BusinessException(ErrorCode.STUDENT_NOT_ENROLLED, studentId, courseId));
 
         student.removeCourse(enrolled);
         studentRepository.save(student);

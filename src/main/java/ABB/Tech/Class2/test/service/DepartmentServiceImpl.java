@@ -1,6 +1,10 @@
 package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.entity.Department;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.BusinessException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import ABB.Tech.Class2.test.mapper.DepartmentMapper;
 import ABB.Tech.Class2.test.repository.DepartmentRepository;
 import ABB.Tech.Class2.test.request.DepartmentRequest;
@@ -21,7 +25,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResponse create(DepartmentRequest request){
         if(departmentRepository.existsByName(request.name())){
-            throw new IllegalArgumentException("Department with name " + request.name() + " already exists");
+            throw new AlreadyExistsException(ErrorCode.DEPARTMENT_ALREADY_EXISTS , request.name());
         }
         Department department = departmentMapper.toEntity(request);
         return departmentMapper.toResponse(departmentRepository.save(department));
@@ -30,7 +34,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResponse getDepartmentById(Long id){
         Department department = departmentRepository.findByIdWithEmployees(id)
-                .orElseThrow(() -> new IllegalArgumentException("Department with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
 
         return departmentMapper.toResponse(department);
     }
@@ -48,10 +52,10 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResponse update(DepartmentRequest request, Long id){
         Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Department with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
 
         if(departmentRepository.existsByNameAndIdNot(request.name() , id)){
-            throw new IllegalArgumentException("Department with name " + request.name() + "already exists");
+            throw new AlreadyExistsException(ErrorCode.DEPARTMENT_ALREADY_EXISTS , request.name());
         }
 
         departmentMapper.updateEntity(request , department);
@@ -61,10 +65,10 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public void delete(Long id){
         if(!departmentRepository.existsById(id)){
-            throw new EntityNotFoundException("Department with id " + id + " not found");
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id);
         }
         if(departmentRepository.hasEmployees(id)){
-            throw new IllegalStateException("Department with id " + id + " has employees and cannot be deleted");
+            throw new BusinessException(ErrorCode.DEPARTMENT_HAS_EMPLOYEES, id);
         }
         departmentRepository.deleteById(id);
     }

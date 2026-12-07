@@ -3,6 +3,9 @@ package ABB.Tech.Class2.test.service;
 import ABB.Tech.Class2.test.entity.Author;
 import ABB.Tech.Class2.test.entity.AuthorBook;
 import ABB.Tech.Class2.test.entity.Book;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import ABB.Tech.Class2.test.mapper.BookMapper;
 import ABB.Tech.Class2.test.repository.AuthorBookRepository;
 import ABB.Tech.Class2.test.repository.AuthorRepository;
@@ -29,7 +32,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookResponse create(BookRequest request){
         if(bookRepository.existsByTitle(request.title())){
-            throw new EntityNotFoundException("Book with title " + request.title() + " already exists");
+            throw new AlreadyExistsException(ErrorCode.BOOK_ALREADY_EXISTS , request.title());
         }
 
         Book book = bookMapper.toEntity(request);
@@ -39,7 +42,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookResponse getById(Long id){
         Book book = bookRepository.findByIdWithAuthors(id).
-                orElseThrow(() -> new EntityNotFoundException("Book not found with id " + id));
+                orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_NOT_FOUND, id));
 
         return bookMapper.toDetailResponse(book);
     }
@@ -61,9 +64,9 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookResponse addAuthor(Long bookId, Long authorId){
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new EntityNotFoundException("Book not found with id " + bookId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_NOT_FOUND, bookId));
         Author author = authorRepository.findById(authorId)
-                .orElseThrow(() -> new EntityNotFoundException("Author not found with id " + authorId)) ;
+                .orElseThrow(() -> new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, authorId)); ;
         if (authorBookRepository.existsByAuthorIdAndBookId(authorId, bookId)){
             throw new IllegalStateException("Author already associated with this book");
         }
@@ -73,14 +76,14 @@ public class BookServiceImpl implements BookService {
         authorBookRepository.save(link);
 
         Book updated = bookRepository.findByIdWithAuthors(bookId)
-                .orElseThrow(() -> new EntityNotFoundException("Book not found with id " + bookId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_NOT_FOUND, bookId));
         return bookMapper.toDetailResponse(updated);
     }
 
     @Override
     public void removeAuthor(Long bookId, Long authorId) {
         AuthorBook link = authorBookRepository.findByAuthorIdAndBookId(authorId, bookId)
-                .orElseThrow(() -> new EntityNotFoundException("Author " + authorId + " is not linked to book " + bookId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_AUTHOR_NOT_LINKED, authorId ,bookId));
 
         authorBookRepository.delete(link);
     }
@@ -88,8 +91,7 @@ public class BookServiceImpl implements BookService {
     public BookResponse getByIdFromCache(Long id) {
 
         Book book = bookRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Book not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_NOT_FOUND, id));
 
         return bookMapper.toResponse(book);
     }
@@ -98,13 +100,10 @@ public class BookServiceImpl implements BookService {
     public BookResponse update(BookRequest request, Long id) {
 
         Book book = bookRepository.findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Book not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.BOOK_NOT_FOUND, id));
 
         if (bookRepository.existsByTitleAndIdNot(request.title(), id)) {
-            throw new IllegalArgumentException(
-                    "Book with title " + request.title() + " already exists"
-            );
+            throw new AlreadyExistsException(ErrorCode.BOOK_ALREADY_EXISTS, request.title());
         }
 
         bookMapper.updateEntity(request, book);

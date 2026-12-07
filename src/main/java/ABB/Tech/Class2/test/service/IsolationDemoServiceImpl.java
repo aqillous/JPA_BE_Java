@@ -6,7 +6,11 @@ import ABB.Tech.Class2.test.entity.Student;
 import ABB.Tech.Class2.test.repository.CourseRepository;
 import ABB.Tech.Class2.test.repository.EmployeeRepository;
 import ABB.Tech.Class2.test.repository.StudentRepository;
-import jakarta.persistence.EntityNotFoundException;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.BusinessException;
+import ABB.Tech.Class2.test.exception.InvalidRequestException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -39,7 +43,7 @@ public class IsolationDemoServiceImpl implements IsolationDemoService {
                     case "REPEATABLE_READ" -> TransactionDefinition.ISOLATION_REPEATABLE_READ;
                     case "SERIALIZABLE" -> TransactionDefinition.ISOLATION_SERIALIZABLE;
                     default -> throw new
-                            IllegalArgumentException("Unsupported isolation level: " + isolation);
+                            InvalidRequestException(ErrorCode.UNSUPPORTED_ISOLATION_LEVEL, isolation);
                 }
         );
         return template;
@@ -47,14 +51,14 @@ public class IsolationDemoServiceImpl implements IsolationDemoService {
 
     private void delay(Long delayMs){
         if (delayMs < 0){
-            throw new IllegalArgumentException("Delay must be positive: " + delayMs);
+            throw new InvalidRequestException(ErrorCode.INVALID_DELAY, delayMs);
         }
 
         try{
             Thread.sleep(delayMs);
         }catch (InterruptedException e){
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Thread was interrupted", e);
+            throw new BusinessException(ErrorCode.OPERATION_INTERRUPTED);
         }
     }
 
@@ -95,10 +99,7 @@ public class IsolationDemoServiceImpl implements IsolationDemoService {
         return transactionTemplate(isolation).execute(status -> {
 
             Employee employee = employeeRepository.findById(employeeId)
-                    .orElseThrow(() ->
-                            new EntityNotFoundException(
-                                    "Employee not found: " + employeeId
-                            ));
+                    .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, employeeId));
 
             BigDecimal oldSalary = employee.getSalary();
 
@@ -129,32 +130,22 @@ public class IsolationDemoServiceImpl implements IsolationDemoService {
         return transactionTemplate(isolation).execute(status -> {
 
             Course course = courseRepository.findById(courseId)
-                    .orElseThrow(() ->
-                            new EntityNotFoundException(
-                                    "Course not found: " + courseId
-                            ));
+                    .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId));
 
             Student student = studentRepository.findById(studentId)
-                    .orElseThrow(() ->
-                            new EntityNotFoundException(
-                                    "Student not found: " + studentId
-                            ));
+                    .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId));
 
             if (studentRepository.existsByIdAndCoursesId(
                     studentId, courseId)) {
 
-                throw new IllegalStateException(
-                        "Student is already enrolled"
-                );
+                throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, studentId, courseId);
             }
 
             long enrolledCount =
                     studentRepository.countByCoursesId(courseId);
 
             if (enrolledCount >= course.getCapacity()) {
-                throw new IllegalStateException(
-                        "Course capacity exceeded"
-                );
+                throw new BusinessException(ErrorCode.COURSE_FULL, courseId);
             }
 
             delay(delayMs);

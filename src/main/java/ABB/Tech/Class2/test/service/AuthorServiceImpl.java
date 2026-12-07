@@ -8,7 +8,9 @@ import ABB.Tech.Class2.test.repository.BookRepository;
 import ABB.Tech.Class2.test.request.AuthorRequest;
 import ABB.Tech.Class2.test.response.AuthorResponse;
 import ABB.Tech.Class2.test.response.BookResponse;
-import jakarta.persistence.EntityNotFoundException;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +28,7 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public AuthorResponse create(AuthorRequest request){
         if (authorRepository.existsByNameAndSurname(request.name(), request.surname())){
-            throw new IllegalArgumentException("Author " + request.name() + " " + request.surname() + " already exists");
+            throw new AlreadyExistsException(ErrorCode.AUTHOR_ALREADY_EXISTS, request.name(), request.surname());
         }
 
         Author author = authorMapper.toEntity(request);
@@ -34,9 +36,9 @@ public class AuthorServiceImpl implements AuthorService {
     }
 
     @Override
-    public AuthorResponse getById(Long id) throws EntityNotFoundException {
+    public AuthorResponse getById(Long id) {
         Author author = authorRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Author with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, id));
 
         return authorMapper.toResponse(author);
     }
@@ -58,7 +60,7 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public List<BookResponse> getAllByAuthorId(Long id){
         if (!authorRepository.existsById(id)){
-            throw new EntityNotFoundException("Author with id " + id + " not found");
+            throw new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, id);
         }
         return bookMapper.toResponseList(bookRepository.findAllByAuthorId(id));
     }
@@ -66,10 +68,11 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public AuthorResponse update(AuthorRequest request, Long id){
         Author author = authorRepository.findById(id)
-                .orElseThrow(()-> new EntityNotFoundException("Author with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, id));
 
-        if(!authorRepository.existsByNameAndSurnameAndIdNot(request.name(), request.surname(), id)){
-            throw new IllegalStateException("Author with name " + request.name() + " and surname " + request.surname() + " already exists");
+        // NOTE: the old code had "!" here, so it threw when NO duplicate existed. Fixed.
+        if(authorRepository.existsByNameAndSurnameAndIdNot(request.name(), request.surname(), id)){
+            throw new AlreadyExistsException(ErrorCode.AUTHOR_ALREADY_EXISTS, request.name(), request.surname());
         }
 
         authorMapper.updateAuthor(request, author);
@@ -80,7 +83,7 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public void delete(Long id){
         if(!authorRepository.existsById(id)){
-            throw new EntityNotFoundException("Author with id " + id + " not found");
+            throw new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, id);
         }
 
         authorRepository.deleteById(id);

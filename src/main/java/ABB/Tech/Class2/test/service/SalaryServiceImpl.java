@@ -1,6 +1,9 @@
 package ABB.Tech.Class2.test.service;
 
 import ABB.Tech.Class2.test.entity.Employee;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.BusinessException;
+import ABB.Tech.Class2.test.exception.InvalidRequestException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -20,7 +23,7 @@ public class SalaryServiceImpl implements SalaryService {
     public void raise(Employee employee ,BigDecimal percent){
 
         if (percent == null || percent.compareTo(BigDecimal.ZERO) <= 0){
-            throw new IllegalArgumentException("Percent must be greater than zero");
+            throw new InvalidRequestException(ErrorCode.EMPLOYEE_RAISE_PERCENT_INVALID);
         }
 
         BigDecimal increase = employee.getSalary()
@@ -30,7 +33,7 @@ public class SalaryServiceImpl implements SalaryService {
         BigDecimal newSalary = employee.getSalary().add(increase);
 
         if (newSalary.compareTo(MAX_SALARY) > 0){
-            throw new IllegalArgumentException("New salary cannot exceed the maximum allowed salary");
+            throw new BusinessException(ErrorCode.EMPLOYEE_SALARY_EXCEEDS_MAX);
         }
 
         employee.setSalary(newSalary);
