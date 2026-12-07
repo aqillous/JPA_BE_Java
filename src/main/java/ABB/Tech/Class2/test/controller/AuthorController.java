@@ -45,7 +45,7 @@ public class AuthorController {
     }
 
     @PutMapping("/{id}")
-    public AuthorResponse updateAuthor(@PathVariable Long id, @RequestBody AuthorRequest request) {
+    public AuthorResponse updateAuthor(@PathVariable Long id, @RequestBody @Valid AuthorRequest request) {
         return authorService.update(request , id);
     }
 

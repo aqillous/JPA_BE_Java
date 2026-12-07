@@ -5,6 +5,7 @@ import ABB.Tech.Class2.test.request.StudentRequest;
 import ABB.Tech.Class2.test.response.StudentResponse;
 import ABB.Tech.Class2.test.response.UserResponse;
 import ABB.Tech.Class2.test.service.StudentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public StudentResponse createStudent(@RequestBody StudentRequest studentRequest){
+    public StudentResponse createStudent(@RequestBody @Valid StudentRequest studentRequest){
         return studentService.create(studentRequest);
     }
 
@@ -40,7 +41,7 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public StudentResponse updateStudent(@PathVariable Long id, @RequestBody StudentRequest studentRequest) {
+    public StudentResponse updateStudent(@PathVariable Long id, @RequestBody @Valid StudentRequest studentRequest) {
         return studentService.update(studentRequest , id);
     }
 

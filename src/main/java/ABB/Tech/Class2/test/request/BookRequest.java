@@ -1,19 +1,23 @@
 package ABB.Tech.Class2.test.request;
 
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import ABB.Tech.Class2.test.enums.ValidationMessage;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
 public record BookRequest(
+        @NotBlank(message = ValidationMessage.Keys.REQUIRED)
+        @Size(max = 150 , message = ValidationMessage.Keys.SIZE_MAX)
         String title,
-        @NotNull
-        @DecimalMin(value = "0.00", message = "Price must be greater than or equal to 0")
-        @Digits(fraction = 2, integer = 0, message = "Price must have two digits after the decimal point")
-        @Positive(message = "Price must be greater than 0")
+
+        @NotNull(message = ValidationMessage.Keys.REQUIRED)
+        @DecimalMin(value = "0.00", message = ValidationMessage.Keys.MIN)
+        @Digits(fraction = 2, integer = 0, message = ValidationMessage.Keys.DIGITS)
+        @Positive(message = ValidationMessage.Keys.POSITIVE)
         BigDecimal price,
+
+        @NotNull(message = ValidationMessage.Keys.REQUIRED)
+        @Positive(message = ValidationMessage.Keys.POSITIVE)
         Integer pageCount
 ) {
 }

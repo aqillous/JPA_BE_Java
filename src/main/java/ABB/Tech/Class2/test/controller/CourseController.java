@@ -4,6 +4,7 @@ import ABB.Tech.Class2.test.request.CourseRequest;
 import ABB.Tech.Class2.test.response.CourseResponse;
 import ABB.Tech.Class2.test.response.StudentResponse;
 import ABB.Tech.Class2.test.service.CourseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class CourseController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CourseResponse createCourse(@RequestBody CourseRequest request) {
+    public CourseResponse createCourse(@RequestBody @Valid CourseRequest request) {
         return courseService.create(request);
     }
 
@@ -49,7 +50,7 @@ public class CourseController {
     }
 
     @PutMapping("/{id}")
-    public CourseResponse updateCourse(@PathVariable Long id, @RequestBody CourseRequest request) {
+    public CourseResponse updateCourse(@PathVariable Long id, @RequestBody @Valid CourseRequest request) {
         return courseService.update(request , id);
     }
 

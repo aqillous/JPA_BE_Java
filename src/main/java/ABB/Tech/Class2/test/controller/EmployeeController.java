@@ -22,7 +22,7 @@ public class EmployeeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeeResponse createEmployee(@RequestBody EmployeeRequest request){
+    public EmployeeResponse createEmployee(@RequestBody @Valid EmployeeRequest request){
         return employeeService.create(request);
     }
 
@@ -47,7 +47,7 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public EmployeeResponse updateEmployee(@PathVariable Long id, @RequestBody EmployeeRequest request) {
+    public EmployeeResponse updateEmployee(@PathVariable Long id, @RequestBody @Valid EmployeeRequest request) {
         return employeeService.update(request , id);
     }
 
