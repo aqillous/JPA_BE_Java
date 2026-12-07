@@ -1,5 +1,6 @@
 package ABB.Tech.Class2.test.enums;
 
+import ABB.Tech.Class2.test.exception.BusinessException;
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -19,6 +20,6 @@ public enum Gender {
         return Arrays.stream(Gender.values())
                 .filter(gender -> gender.getDbCode().equals(dbCode))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Invalid dbCode: " + dbCode));
+                .orElseThrow(() -> new BusinessException(ErrorCode.INTERNAL_ERROR ,dbCode));
     }
 }

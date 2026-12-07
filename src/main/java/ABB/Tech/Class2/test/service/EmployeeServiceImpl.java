@@ -3,6 +3,10 @@ package ABB.Tech.Class2.test.service;
 import ABB.Tech.Class2.test.entity.Department;
 import ABB.Tech.Class2.test.entity.Employee;
 import ABB.Tech.Class2.test.enums.AuditStatus;
+import ABB.Tech.Class2.test.enums.ErrorCode;
+import ABB.Tech.Class2.test.exception.AlreadyExistsException;
+import ABB.Tech.Class2.test.exception.InvalidRequestException;
+import ABB.Tech.Class2.test.exception.NotFoundException;
 import ABB.Tech.Class2.test.mapper.EmployeeMapper;
 import ABB.Tech.Class2.test.repository.AuditLogRepository;
 import ABB.Tech.Class2.test.repository.DepartmentRepository;
@@ -35,13 +39,17 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponse create(EmployeeRequest request){
         Department department = departmentRepository.findById(request.departmentId())
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Department with id " + request.departmentId() + " not found"));
-        if(employeeRepository.existsByNameAndSurnameAndDepartmentId(request.name(), request.surname(), request.departmentId())){
-            throw new IllegalArgumentException(
-                    "Employee with name " + request.name() +
-                            " and surname " + request.surname() +
-                            " already exists in department with id " + request.departmentId());
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, request.departmentId()));
+        if(employeeRepository.existsByNameAndSurnameAndDepartmentId(
+                request.name(),
+                request.surname(),
+                request.departmentId())){
+            throw new AlreadyExistsException(
+                    ErrorCode.EMPLOYEE_ALREADY_EXISTS,
+                    request.name() ,
+                    request.surname(),
+                    request.departmentId()
+            );
         }
         Employee employee = employeeMapper.toEntity(request);
         employee.setDepartment(department);
@@ -51,14 +59,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponse getById(Long id){
         Employee employee = employeeRepository.findByIdWithDepartment(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
         return employeeMapper.toResponse(employee);
     }
 
     @Override
     public List<EmployeeResponse> getByDepartmentId(Long departmentId){
         if(!departmentRepository.existsById(departmentId)){
-            throw new EntityNotFoundException("Department with id " + departmentId + " not found");
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, departmentId);
         }
         return employeeMapper.toResponseList(
                 employeeRepository.findAllByDepartmentIdWithDepartment(departmentId)
@@ -68,7 +76,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public List<EmployeeResponse> getBySalaryRange(BigDecimal min , BigDecimal max){
         if(min.compareTo(max) > 0){
-            throw new IllegalArgumentException("min (" + min + ") cannot be greater than max (" + max + ")");
+            throw new InvalidRequestException(ErrorCode.EMPLOYEE_SALARY_RANGE, min, max);
         }
         return employeeMapper.toResponseList(
                 employeeRepository.findBySalaryRangeWithDepartment(min, max)
@@ -78,7 +86,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public Double getAverageSalaryByDepartmentId(Long departmentId){
         if (!departmentRepository.existsById(departmentId)) {
-            throw new EntityNotFoundException("Department with id " + departmentId + " not found");
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, departmentId);
         }
 
         Double average = employeeRepository.findAverageSalaryByDepartmentId(departmentId);
@@ -88,19 +96,23 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponse update(EmployeeRequest request, Long id){
         Employee employee = employeeRepository.findByIdWithDepartment(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
 
         Department department = employee.getDepartment();
         if(!department.getId().equals(request.departmentId())){
             department = departmentRepository.findById(request.departmentId())
                     .orElseThrow(() ->
-                            new EntityNotFoundException("Department with id " + request.departmentId() + " not found"));
+                            new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, request.departmentId()));
         }
         if(employeeRepository.existsByNameAndSurnameAndDepartmentIdAndIdNot(
                 request.name(), request.surname(),
                 department.getId(), id)){
-            throw new IllegalArgumentException("Employee " + request.name() + " " + request.surname()
-                    + " already exists in this department");
+            throw new AlreadyExistsException(
+                    ErrorCode.EMPLOYEE_ALREADY_EXISTS,
+                    request.name() ,
+                    request.surname(),
+                    department.getId()
+            );
         }
 
         employeeMapper.updateEntity(request , employee);
@@ -112,7 +124,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public void delete(Long id){
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
 
         employeeRepository.delete(employee);
     }
@@ -122,15 +134,17 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponse transfer(Long id, TransferRequest transferRequest){
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee with id " + id + " not found"));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
 
         try {
             Department newDepartment =
                     departmentRepository.findById(transferRequest.departmentId())
                             .orElseThrow(() ->
-                                    new EntityNotFoundException(
-                                            "Department with id " + transferRequest.departmentId()
-                                    ));
+                                    new NotFoundException(
+                                            ErrorCode.DEPARTMENT_NOT_FOUND,
+                                            transferRequest.departmentId()
+                                    )
+                            );
 
             Long oldDepartmentId = employee.getDepartment().getId();
 
