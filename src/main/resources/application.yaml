@@ -40,6 +40,10 @@ spring:
             uri: ehcache.xml
 
 logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
+  file:
+    name: logs/app.log
   org.hibernate.cache: DEBUG
   org.hibernate.stat: DEBUG
   org.springframework.orm.jpa.JpaTransactionManager: DEBUG
