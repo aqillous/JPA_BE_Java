@@ -49,3 +49,11 @@ logging:
   org.hibernate.stat: DEBUG
   org.springframework.orm.jpa.JpaTransactionManager: DEBUG
   org.springframework.transaction: TRACE
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    try-it-out-enabled: true

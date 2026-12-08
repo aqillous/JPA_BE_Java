@@ -2,12 +2,14 @@
 package ABB.Tech.Class2.test.controller;
 
 import ABB.Tech.Class2.test.service.IsolationDemoService;
+import io.swagger.v3.oas.annotations.Hidden;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.Map;
 
+@Hidden
 @RestController
 @RequestMapping("/isolation")
 @RequiredArgsConstructor

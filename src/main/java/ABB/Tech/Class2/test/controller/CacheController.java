@@ -4,6 +4,7 @@ import ABB.Tech.Class2.test.entity.*;
 import ABB.Tech.Class2.test.enums.ErrorCode;
 import ABB.Tech.Class2.test.exception.InvalidRequestException;
 import ABB.Tech.Class2.test.response.CacheStatsResponse;
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.persistence.EntityManagerFactory;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.SessionFactory;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Hidden
 @RestController
 @RequestMapping("/cache")
 @RequiredArgsConstructor
