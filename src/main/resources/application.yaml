@@ -42,6 +42,7 @@ spring:
 logging:
   pattern:
     level: "%5p [%X{traceId:-}]"
+    ABB.Tech.Class2.test.logging.LoggingAspect: DEBUG
   file:
     name: logs/app.log
   org.hibernate.cache: DEBUG
