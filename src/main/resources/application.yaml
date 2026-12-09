@@ -4,6 +4,9 @@ server:
     context-path: /api
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   application:
     name: school-app
 
@@ -13,10 +16,9 @@ spring:
     fallback-to-system-locale: false
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/school_db
-    username: postgres
-    password: 1111
-    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/school_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD}
 
   liquibase:
     enabled : true
@@ -41,14 +43,11 @@ spring:
 
 logging:
   pattern:
-    level: "%5p [%X{traceId:-}]"
+    level: '%5p [%X{traceId:-}] [%X{username:-anonymous}]'
+  level:
     ABB.Tech.Class2.test.logging.LoggingAspect: DEBUG
   file:
     name: logs/app.log
-  org.hibernate.cache: DEBUG
-  org.hibernate.stat: DEBUG
-  org.springframework.orm.jpa.JpaTransactionManager: DEBUG
-  org.springframework.transaction: TRACE
 
 springdoc:
   api-docs:
@@ -57,3 +56,16 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
     try-it-out-enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: school-api
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+  security:
+    token-cleanup-cron: '0 0 * * * *'
+    admin:
+      username: admin
+      email: admin@admin.com
+      password: ${ADMIN_PASSWORD}

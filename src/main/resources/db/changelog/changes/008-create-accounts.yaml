@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-01
+      author: aqillous
+      changes:
+        - createTable:
+            tableName: accounts
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_accounts
+              - column:
+                  name: username
+                  type: VARCHAR(50)
+                  constraints:
+                      nullable: false
+                      unique: true
+                      uniqueConstraintName: uq_account_username
+              - column:
+                  name: email
+                  type: VARCHAR(100)
+                  constraints:
+                      nullable: false
+                      unique: true
+                      uniqueConstraintName: uq_account_email
+              - column:
+                  name: password
+                  type: VARCHAR(100)
+                  constraints:
+                        nullable: false
+              - column:
+                  name: role_id
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: password_changed_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 008-02
+      author: aqillous
+      changes:
+        - sql:
+            sql: ALTER TABLE accounts ADD CONSTRAINT chk_account_role CHECK (role_id IN (1, 2, 3))
+        - sql:
+            sql: ALTER TABLE accounts DROP CONSTRAINT chk_account_role
