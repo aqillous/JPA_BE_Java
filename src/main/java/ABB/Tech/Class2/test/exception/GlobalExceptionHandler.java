@@ -3,9 +3,11 @@ package ABB.Tech.Class2.test.exception;
 import ABB.Tech.Class2.test.enums.ErrorCode;
 import ABB.Tech.Class2.test.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.ConcurrencyFailureException;
@@ -13,6 +15,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -21,6 +30,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
@@ -35,6 +46,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
+    private final LocaleResolver localeResolver;
 
     @ExceptionHandler(BaseException.class)
     public ResponseEntity<ErrorResponse> handleBase(BaseException ex, HttpServletRequest request) {
@@ -51,9 +63,16 @@ public class GlobalExceptionHandler {
         return build(request, ex, ErrorCode.VALIDATION_ERROR, errors);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleNotReadable(HttpMessageNotReadableException ex,
+                                                           HttpServletRequest request) {
+        return build(request, ex, ErrorCode.MALFORMED_REQUEST, Map.of());
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        return build(request, ex, ErrorCode.TYPE_MISMATCH, Map.of());
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                            HttpServletRequest request) {
+        return build(request, ex, ErrorCode.TYPE_MISMATCH, Map.of(), ex.getName(), ex.getValue());
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
@@ -87,6 +106,42 @@ public class GlobalExceptionHandler {
         return build(request, ex, ErrorCode.CONCURRENT_UPDATE, Map.of());
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_BAD_CREDENTIALS, Map.of());
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCOUNT_DISABLED, Map.of());
+    }
+
+    @ExceptionHandler(LockedException.class)             // bonus
+    public ResponseEntity<ErrorResponse> handleLocked(LockedException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCOUNT_LOCKED, Map.of());
+    }
+
+    @Component
+    public static class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
+        private final HandlerExceptionResolver resolver;
+        public RestAuthenticationEntryPoint(
+                @Qualifier("handlerExceptionResolver")
+                HandlerExceptionResolver resolver) {
+            this.resolver = resolver;
+        }
+        @Override
+        public void commence(HttpServletRequest request, HttpServletResponse response,
+                             AuthenticationException ex) {
+            resolver.resolveException(request, response, null,
+                    new UnauthorizedException(ErrorCode.AUTH_UNAUTHORIZED));
+        }
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCESS_DENIED, Map.of());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
         return build(request, ex, ErrorCode.INTERNAL_ERROR, Map.of());
@@ -99,7 +154,7 @@ public class GlobalExceptionHandler {
         logError(request, ex, errorCode, errors, args);
 
         String key = errorCode.getMessageKey();
-        Locale locale = LocaleContextHolder.getLocale();
+        Locale locale = localeResolver.resolveLocale(request);
         String message = messageSource.getMessage(key, args, key, locale);
 
 
