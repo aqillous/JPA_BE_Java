@@ -1,3 +1,5 @@
+package ABB.Tech.Class2.test.security;
+
 import ABB.Tech.Class2.test.entity.Account;
 import ABB.Tech.Class2.test.enums.Role;
 import ABB.Tech.Class2.test.repository.AccountRepository;
