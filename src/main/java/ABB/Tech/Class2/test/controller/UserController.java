@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -67,6 +68,7 @@ public class UserController {
 
     @Operation(summary = "Delete a user",
             description = "Returns 404 (ERR-2600) if the user does not exist.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable Long id) {
@@ -91,6 +93,7 @@ public class UserController {
 
     @Operation(summary = "Delete a user's passport",
             description = "Returns 404 (ERR-2600) if the user is missing, 404 (ERR-2604) if the user has no passport.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}/passport")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePassport(@PathVariable Long id) {

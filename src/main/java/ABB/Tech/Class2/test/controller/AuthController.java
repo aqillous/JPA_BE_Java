@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -85,6 +86,7 @@ public class AuthController {
 
     @Operation(summary = "Revoke one session",
             description = "404 (ERR-2716) if the session does not exist or belongs to someone else.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/sessions/{sessionId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revokeSession(@AuthenticationPrincipal AuthPrincipal principal,
