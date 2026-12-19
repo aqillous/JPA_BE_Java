@@ -19,6 +19,7 @@ public class TokenBlacklistServiceImpl implements TokenBlacklistService {
     private final AuthTokenRepository authTokenRepository;
     private final TokenBlacklistRepository blacklistRepository;
 
+    @Override
     @Transactional
     public void blacklist(AuthToken token , RevokeReason reason){
         if (token.isRevoked() || blacklistRepository.existsByJti(token.getJti())){
@@ -45,12 +46,14 @@ public class TokenBlacklistServiceImpl implements TokenBlacklistService {
         }
     }
 
+    @Override
     @Transactional
     public void revokeSession(String sessionId, RevokeReason reason){
         authTokenRepository.findAllBySessionIdAndRevokedFalse(sessionId)
                 .forEach(authToken -> blacklist(authToken, reason));
     }
 
+    @Override
     @Transactional
     public void revokeAll(Long accountId , RevokeReason reason){
         authTokenRepository.findAllByAccountIdAndRevokedFalse(accountId)
@@ -58,6 +61,7 @@ public class TokenBlacklistServiceImpl implements TokenBlacklistService {
     }
 
 
+    @Override
     @Transactional(readOnly = true)
     public boolean isBlacklisted(String jti){
         return blacklistRepository.existsByJti(jti);
