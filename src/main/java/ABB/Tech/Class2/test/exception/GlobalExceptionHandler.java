@@ -3,13 +3,10 @@ package ABB.Tech.Class2.test.exception;
 import ABB.Tech.Class2.test.enums.ErrorCode;
 import ABB.Tech.Class2.test.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -19,9 +16,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -30,7 +24,6 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -119,22 +112,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(LockedException.class)             // bonus
     public ResponseEntity<ErrorResponse> handleLocked(LockedException ex, HttpServletRequest request) {
         return build(request, ex, ErrorCode.AUTH_ACCOUNT_LOCKED, Map.of());
-    }
-
-    @Component
-    public static class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
-        private final HandlerExceptionResolver resolver;
-        public RestAuthenticationEntryPoint(
-                @Qualifier("handlerExceptionResolver")
-                HandlerExceptionResolver resolver) {
-            this.resolver = resolver;
-        }
-        @Override
-        public void commence(HttpServletRequest request, HttpServletResponse response,
-                             AuthenticationException ex) {
-            resolver.resolveException(request, response, null,
-                    new UnauthorizedException(ErrorCode.AUTH_UNAUTHORIZED));
-        }
     }
 
     @ExceptionHandler(AccessDeniedException.class)
