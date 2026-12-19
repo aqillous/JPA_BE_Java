@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -57,6 +58,7 @@ public class StudentController {
 
     @Operation(summary = "Delete a student",
             description = "Deletes the student. Returns 404 (ERR-2000) if the student does not exist.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteStudent(@PathVariable Long id){
@@ -75,6 +77,7 @@ public class StudentController {
     @Operation(summary = "Remove a student from a course",
             description = "Returns 404 (ERR-2000) if the student is missing, 404 (ERR-2100) if the course is missing, "
                     + "409 (ERR-2002) if the student is not enrolled.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{studentId}/courses/{courseId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unenrollStudent(@PathVariable Long studentId, @PathVariable Long courseId) {

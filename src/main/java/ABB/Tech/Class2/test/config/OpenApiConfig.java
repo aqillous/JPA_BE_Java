@@ -14,6 +14,8 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.HeaderParameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,15 +27,22 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI schoolOpenAPI() {
-        return new OpenAPI().info(new Info()
-                .title("School API")
-                .version("1.0.0")
-                .description("REST API for departments, employees, students, courses, authors, books, "
-                        + "users and passports.\n\n"
-                        + "Every error has the same shape (`ErrorResponse`) and a unique code. "
-                        + "The message language is chosen with `?lang=` or the `Accept-Language` header "
-                        + "(az, eng, rus). Every response carries an `X-Trace-Id` header."
-                        + errorCodeTable()));
+        return new OpenAPI()
+                .components(new Components().addSecuritySchemes("bearerAuth",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                .info(new Info()
+                        .title("School API")
+                        .version("1.0.0")
+                        .description("REST API for departments, employees, students, courses, authors, books, "
+                                + "users and passports.\n\n"
+                                + "Every error has the same shape (`ErrorResponse`) and a unique code. "
+                                + "The message language is chosen with `?lang=` or the `Accept-Language` header "
+                                + "(az, eng, rus). Every response carries an `X-Trace-Id` header."
+                                + errorCodeTable()));
     }
 
     @Bean
@@ -66,6 +75,12 @@ public class OpenApiConfig {
         }
         ApiResponses responses = operation.getResponses();
         addError(responses, "400", "Validation or malformed request (ERR-1000 ... ERR-1004)");
+        // @SecurityRequirements with no value gives an empty list = public endpoint (register/login/refresh)
+        boolean isPublic = operation.getSecurity() != null && operation.getSecurity().isEmpty();
+        if (!isPublic) {
+            addError(responses, "401", "Missing, expired, invalid or revoked token (ERR-2700 ... ERR-2706)");
+            addError(responses, "403", "Role is not allowed or the account is disabled (ERR-2707, ERR-2708)");
+        }
         addError(responses, "404", "Resource not found (ERR-2xxx or ERR-1006)");
         addError(responses, "409", "Conflict: already exists or business rule (ERR-2xxx or ERR-1007)");
         addError(responses, "500", "Unexpected server error (ERR-1001)");

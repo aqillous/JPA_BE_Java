@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -61,6 +62,7 @@ public class BookController {
 
     @Operation(summary = "Unlink an author from a book",
             description = "Returns 404 (ERR-2503) if the author is not linked to the book.")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{bookId}/authors/{authorId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeAuthorFromBook(@PathVariable Long bookId, @PathVariable Long authorId){
