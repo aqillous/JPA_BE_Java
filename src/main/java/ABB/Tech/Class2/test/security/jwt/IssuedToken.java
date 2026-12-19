@@ -15,7 +15,7 @@ public record IssuedToken(
     @Override
     public String toString() {
         return "IssuedToken{" +
-                "value='" + value + '\'' +
+                "value=***" +
                 ", jti='" + jti + '\'' +
                 ", type=" + type +
                 ", issuedAt=" + issuedAt +

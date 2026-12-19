@@ -7,12 +7,10 @@ import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.persistence.Table;
-import org.antlr.v4.runtime.Token;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.sql.Date;
+import java.util.Date;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -44,7 +42,7 @@ public class JwtService {
                 .expiration(Date.from(expiresAt));
 
         if (type == TokenType.ACCESS){
-            builder.claim("roles" , account.getRole().name());
+            builder.claim("role", account.getRole().name());
         }
         String value = builder.signWith(key).compact();
         return new IssuedToken(value , jti , type , now , expiresAt);
