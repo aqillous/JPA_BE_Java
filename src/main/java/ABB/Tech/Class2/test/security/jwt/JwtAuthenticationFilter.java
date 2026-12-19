@@ -8,6 +8,7 @@ import ABB.Tech.Class2.test.exception.ForbiddenException;
 import ABB.Tech.Class2.test.exception.UnauthorizedException;
 import ABB.Tech.Class2.test.repository.AccountRepository;
 import ABB.Tech.Class2.test.security.AuthPrincipal;
+import ABB.Tech.Class2.test.service.TokenBlacklistService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -40,13 +41,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AccountRepository accountRepository;
+    private final TokenBlacklistService blacklistService;
     private final HandlerExceptionResolver resolver;
 
     public JwtAuthenticationFilter(JwtService jwtService,
                                    AccountRepository accountRepository,
+                                   TokenBlacklistService blacklistService,
                                    @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
         this.jwtService = jwtService;
         this.accountRepository = accountRepository;
+        this.blacklistService = blacklistService;
         this.resolver = resolver;
     }
 
@@ -77,7 +81,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 throw new UnauthorizedException(ErrorCode.AUTH_TOKEN_TYPE_MISMATCH);
             }
 
-            // (step 5, the blacklist check, is added in branch feature/token-blacklist)
+            // 5. jti must not be in the blacklist table (one indexed DB query)
+            if (blacklistService.isBlacklisted(claims.getId())) {
+                throw new UnauthorizedException(ErrorCode.AUTH_TOKEN_REVOKED);
+            }
 
             // 6. account exists and is enabled; the role is read from the database
             Account account = accountRepository.findByUsername(claims.getSubject())
@@ -101,7 +108,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             MDC.put("username", account.getUsername());
 
-        } catch (ExpiredJwtException e) {                    // must be BEFORE JwtException
+        } catch (ExpiredJwtException e) {
             fail(request, response, new UnauthorizedException(ErrorCode.AUTH_TOKEN_EXPIRED));
             return;
         } catch (JwtException | IllegalArgumentException e) {
@@ -121,6 +128,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void fail(HttpServletRequest request, HttpServletResponse response, Exception ex) {
         SecurityContextHolder.clearContext();
-        resolver.resolveException(request, response, null, ex);   // -> GlobalExceptionHandler
+        resolver.resolveException(request, response, null, ex);
     }
 }
