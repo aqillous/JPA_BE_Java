@@ -39,7 +39,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponse create(EmployeeRequest request){
         Department department = departmentRepository.findById(request.departmentId())
-                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, request.departmentId()));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, request.departmentId()));
         if(employeeRepository.existsByNameAndSurnameAndDepartmentId(
                 request.name(),
                 request.surname(),

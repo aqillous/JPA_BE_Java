@@ -68,7 +68,7 @@ public class BookServiceImpl implements BookService {
         Author author = authorRepository.findById(authorId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.AUTHOR_NOT_FOUND, authorId)); ;
         if (authorBookRepository.existsByAuthorIdAndBookId(authorId, bookId)){
-            throw new IllegalStateException("Author already associated with this book");
+            throw new IllegalStateException();
         }
         AuthorBook link = new AuthorBook();
         link.setAuthor(author);

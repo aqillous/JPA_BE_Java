@@ -12,10 +12,9 @@ import ABB.Tech.Class2.test.repository.StudentRepository;
 import ABB.Tech.Class2.test.request.CourseRequest;
 import ABB.Tech.Class2.test.response.CourseResponse;
 import ABB.Tech.Class2.test.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 

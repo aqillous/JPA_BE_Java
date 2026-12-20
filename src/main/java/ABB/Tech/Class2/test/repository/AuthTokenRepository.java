@@ -23,7 +23,7 @@ public interface AuthTokenRepository extends JpaRepository<AuthToken , Long> {
             where t.account.id = :accountId
                 and t.tokenType = :type
                 and t.revoked = false
-                and t.expiredAt > :now
+                and t.expiresAt > :now
             order by t.issuedAt desc
             """)
     List<AuthToken> findActive(@Param("accountId") Long accountId,
@@ -32,6 +32,6 @@ public interface AuthTokenRepository extends JpaRepository<AuthToken , Long> {
 
 
     @Modifying
-    @Query("delete from AuthToken t where t.expiredAt < :now ")
+    @Query("delete from AuthToken t where t.expiresAt < :now ")
     int deleteExpired(@Param("now") Instant now);
 }
